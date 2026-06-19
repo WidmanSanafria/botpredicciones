@@ -1,0 +1,18 @@
+# fly.toml - Configuración de despliegue para botPredicciones
+# Fly.io Free Tier: 3 VMs, no se duerme para bots
+
+app = "botpredicciones"
+primary_region = "iad"  # Washington DC - cercano a la API
+
+[build]
+
+[env]
+  PYTHONUNBUFFERED = "1"
+  TZ = "America/Guayaquil"
+
+[processes]
+  app = "python -m src.main"
+
+# Desactivar auto-stop para que el bot corra 24/7
+# Nota: Fly.io free tier no permite auto_start/stop en procesos sin services
+# pero configuramos para que mantenga la máquina viva

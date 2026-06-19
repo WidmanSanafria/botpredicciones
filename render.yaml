@@ -1,0 +1,28 @@
+# render.yaml - Configuración para desplegar en Render.com
+# Este bot usa WEBHOOK mode para evitar que Render lo "duerma" después de 15 min
+
+services:
+  - type: web
+    name: botpredicciones
+    runtime: docker
+    plan: free
+    docker:
+      dockerfilePath: ./Dockerfile
+    branch: main
+    envVars:
+      - key: BOT_MODE
+        value: webhook
+      - key: PORT
+        value: "8000"
+      # ⚠️ IMPORTANTE: Actualiza esta URL con la URL real de tu servicio en Render
+      # La URL será: https://botpredicciones.onrender.com
+      # Puedes obtenerla en el dashboard de Render después del primer deploy
+      - key: WEBHOOK_URL
+        value: "https://botpredicciones.onrender.com"
+      # Las siguientes variables sensibles deben configurarse en el dashboard de Render
+      # como "Environment Variables" o via CLI:
+      # - TELEGRAM_BOT_TOKEN
+      # - TELEGRAM_ADMIN_ID
+      # - TELEGRAM_INFO_CHANNEL_ID
+      # - API_SPORTS_KEY
+      # - DATABASE_URL (opcional, si usas PostgreSQL en Render)

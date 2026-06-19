@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: botpredicciones_db
+    environment:
+      POSTGRES_USER: botapuestas
+      POSTGRES_PASSWORD: botapuestas
+      POSTGRES_DB: bot_predicciones
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U botapuestas -d bot_predicciones"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bot_network
+
+  bot:
+    build: .
+    container_name: botpredicciones_app
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://botapuestas:botapuestas@postgres:5432/bot_predicciones
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./data/cache:/app/data/cache
+    restart: unless-stopped
+    networks:
+      - bot_network
+
+volumes:
+  pgdata:
+
+networks:
+  bot_network:
+    driver: bridge
